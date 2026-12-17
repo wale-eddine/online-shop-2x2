@@ -61,7 +61,7 @@ git add product-service/ team-guides/fedy/
 git status --short
 git diff --cached --stat
 git diff --cached
-git commit -m "feat: add product service with H2 and validated CRUD" -m "Add the product entity, DTO, repository, service and controller. Enforce valid prices and unique product names, return common JSON errors, and include sample data and the service Dockerfile."
+git commit -m "feat: add product CRUD service with H2 and Eureka discovery" -m "Add the product entity, DTO, repository, service and controller. Enforce valid prices and unique product names, return common JSON errors, and include sample data and the service Dockerfile."
 git push -u origin feature/products
 ```
 
@@ -101,3 +101,7 @@ git status --short
 ```
 
 Your commit should show your own identity. `git status --short` prints nothing when the working tree is clean. Wale merges the final gateway/Docker integration after all three service PRs are on `main`.
+
+## Session 6 addition: service discovery
+
+Your product-service now includes the Eureka client and Spring Cloud LoadBalancer dependencies and imports the Spring Cloud BOM. Its application.properties registers PRODUCT-SERVICE with Eureka at EUREKA_URL (localhost:8761 by default), renews its lease, and fetches the registry. There is no hardcoded product URL in the Order Feign client anymore. You still own product CRUD, validation, H2, sample data, Dockerfile, and this discovery configuration. Include all these changes in your own product-service commit. Start Eureka before your standalone service; confirm PRODUCT-SERVICE is UP in its dashboard.

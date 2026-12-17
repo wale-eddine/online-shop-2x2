@@ -115,3 +115,7 @@ For the inter-service example, show an order receiving the product's price. Stop
 - **Does H2 keep products after restart?** No. This is an in-memory class project; sample rows are reloaded.
 
 A short opening for your presentation: “My responsibility is the product catalog service. It validates product data, exposes CRUD endpoints, and owns an H2 database. The order service asks my API for product prices through OpenFeign.”
+
+## Session 6 addition: service discovery
+
+Your product-service now includes the Eureka client and Spring Cloud LoadBalancer dependencies and imports the Spring Cloud BOM. Its application.properties registers PRODUCT-SERVICE with Eureka at EUREKA_URL (localhost:8761 by default), renews its lease, and fetches the registry. There is no hardcoded product URL in the Order Feign client anymore. You still own product CRUD, validation, H2, sample data, Dockerfile, and this discovery configuration. Include all these changes in your own product-service commit. Start Eureka before your standalone service; confirm PRODUCT-SERVICE is UP in its dashboard.
