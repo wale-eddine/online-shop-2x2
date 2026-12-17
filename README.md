@@ -21,13 +21,6 @@ Members: Wale Eddine Djemel, Fedy Ammous, Yesmine BesBes, Zeineb Smaoui.
 
 Wale Eddine Djemel also manages Docker Compose and this README. Every member must understand and explain their own service.
 
-## Team workflow
-
-Personal commit guides and implementation explanations are distributed in each member's folder on [Team 2x2 Drive](https://drive.google.com/drive/u/2/folders/10EkT7HXin-4SAMBsiQmIbJ0nhLYKqPUd). Download your assigned package and follow its COMMIT.md. These personal instructions are not stored in this repository.
-
-Fedy, Zeineb and Yesmine contribute their own service folders on separate branches in any order. Wale integrates the gateway, Eureka, Docker/RabbitMQ setup and test collections after the three service PRs are merged. Each person reviews and tests their contribution and commits using their own GitHub account. The initial main contains shared project documentation; the complete app runs from main after integration. The full project ZIP in Drive is available for rehearsal meanwhile.
-
-See [RUN-IN-INTELLIJ.md](RUN-IN-INTELLIJ.md) for IntelliJ setup and Insomnia tests.
 
 ## Run
 
