@@ -61,7 +61,7 @@ git add customer-service/ team-guides/zeineb/
 git status --short
 git diff --cached --stat
 git diff --cached
-git commit -m "feat: add customer service with H2 and validated CRUD" -m "Add the customer entity, DTO, repository, service and controller. Validate and normalize emails, reject duplicate emails, return common JSON errors, and include sample data and the service Dockerfile."
+git commit -m "feat: add customer service with Eureka and RabbitMQ notifications" -m "Add the customer entity, DTO, repository, service and controller. Validate and normalize emails, reject duplicate emails, return common JSON errors, and include sample data and the service Dockerfile."
 git push -u origin feature/customers
 ```
 
@@ -101,3 +101,7 @@ git status --short
 ```
 
 Your commit should show your own identity. `git status --short` prints nothing when the working tree is clean. Wale merges the final gateway/Docker integration after all three service PRs are on `main`.
+
+## Sessions 6 and 7 additions: discovery and notification consumer
+
+You also own Customer's Eureka client configuration and RabbitMQ consumer. config/RabbitConfig declares order.exchange (durable direct exchange), order.created.queue (durable queue), its order.created binding and the Jackson JSON converter. messaging/OrderCreatedEvent is Customer's own matching event record; it does not import Order's Java classes. OrderEventListener uses @RabbitListener to receive messages, logs each received order id, and passes it to NotificationService. That service synchronizes access to an in-memory list and filters notifications by customer id. NotificationController first checks the customer exists and exposes GET /api/customers/{customerId}/notifications through the existing gateway route. Unknown customers get 404. Notifications are asynchronous historical messages, so deleting an order does not delete its notification. Restarting Customer clears the list. Include all this source/configuration in your customer-service commit. Start RabbitMQ and Eureka before testing. Use shop / shop-demo for the classroom broker.

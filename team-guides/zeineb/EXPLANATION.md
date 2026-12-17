@@ -105,3 +105,7 @@ Point out the distinction between validation and a business conflict: an invalid
 - **Can the order service read your table?** No. It calls your HTTP API and owns a separate database.
 
 A short opening: “My responsibility is the customer service. It manages customer records, validates and normalizes emails, prevents duplicate emails, and lets the order service verify that a customer exists.”
+
+## Sessions 6 and 7 additions: discovery and notification consumer
+
+You also own Customer's Eureka client configuration and RabbitMQ consumer. config/RabbitConfig declares order.exchange (durable direct exchange), order.created.queue (durable queue), its order.created binding and the Jackson JSON converter. messaging/OrderCreatedEvent is Customer's own matching event record; it does not import Order's Java classes. OrderEventListener uses @RabbitListener to receive messages, logs each received order id, and passes it to NotificationService. That service synchronizes access to an in-memory list and filters notifications by customer id. NotificationController first checks the customer exists and exposes GET /api/customers/{customerId}/notifications through the existing gateway route. Unknown customers get 404. Notifications are asynchronous historical messages, so deleting an order does not delete its notification. Restarting Customer clears the list. Include all this source/configuration in your customer-service commit. Start RabbitMQ and Eureka before testing. Use shop / shop-demo for the classroom broker.
