@@ -21,13 +21,6 @@ Members: Wale Eddine Djemel, Fedy Ammous, Yesmine BesBes, Zeineb Smaoui.
 
 Wale Eddine Djemel also manages Docker Compose and this README. Every member must understand and explain their own service.
 
-## Team workflow
-
-Personal commit guides and implementation explanations are distributed in each member's folder on [Team 2x2 Drive](https://drive.google.com/drive/u/2/folders/10EkT7HXin-4SAMBsiQmIbJ0nhLYKqPUd). Download your assigned package and follow its COMMIT.md. These personal instructions are not stored in this repository.
-
-Fedy, Zeineb and Yesmine contribute their own service folders on separate branches in any order. Wale integrates the gateway, Eureka, Docker/RabbitMQ setup and test collections after the three service PRs are merged. Each person reviews and tests their contribution and commits using their own GitHub account. The initial main contains shared project documentation; the complete app runs from main after integration. The full project ZIP in Drive is available for rehearsal meanwhile.
-
-See [RUN-IN-INTELLIJ.md](RUN-IN-INTELLIJ.md) for IntelliJ setup and Insomnia tests.
 
 ## Run
 
@@ -107,12 +100,6 @@ In Insomnia, choose **Import → File** and select `insomnia/Online-Shop.insomni
 Open the root `pom.xml` as a Maven project and use JDK 21 or newer. Start RabbitMQ and Eureka first. Each service has its own `pom.xml` and `main` class. For an IDE run, start RabbitMQ with `docker compose up -d rabbitmq`, then run EurekaServerApplication (8761), ProductApplication (8081), CustomerApplication (8082), OrderApplication (8083), then GatewayApplication (8080). Wait for all four clients to be UP in Eureka. Eureka resolves their service names locally. Stop IDE copies before running Docker to free port 8080.
 
 Build all jars locally with `./mvnw clean package` (Windows: `mvnw.cmd clean package`). Docker builds use the same POMs. Spring Boot 4.2.0 and Spring Cloud 2026.0.0 are a compatible pair: https://docs.spring.io/spring-cloud-release/reference/index.html.
-
-## Submission
-
-Each member uses their personal commit guide and implementation explanation from the shared Drive folder. The repository contains project source, deployment files and usage documentation.
-
-Use the shared repository linked above for these service folders, Dockerfiles, Compose file, README and test collections. The Postman export is also retained in `postman/` for the final brief's submission requirement; use the `insomnia/` export for your tests. Each member commits their own work under their own name. Work on branches and merge working services into `main`. Before the demo, clone into a new folder and run `docker compose up` there. Submit the repository link on Google Classroom. Real contribution history and submission must be supplied by the team.
 
 ## View the actual H2 databases in your browser
 
