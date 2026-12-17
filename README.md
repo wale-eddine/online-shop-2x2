@@ -101,8 +101,3 @@ Open the root `pom.xml` as a Maven project and use JDK 21 or newer. Start Rabbit
 
 Build all jars locally with `./mvnw clean package` (Windows: `mvnw.cmd clean package`). Docker builds use the same POMs. Spring Boot 4.2.0 and Spring Cloud 2026.0.0 are a compatible pair: https://docs.spring.io/spring-cloud-release/reference/index.html.
 
-## Submission
-
-Each member uses their personal commit guide and implementation explanation from the shared Drive folder. The repository contains project source, deployment files and usage documentation.
-
-Use the shared repository linked above for these service folders, Dockerfiles, Compose file, README and test collections. The Postman export is also retained in `postman/` for the final brief's submission requirement; use the `insomnia/` export for your tests. Each member commits their own work under their own name. Work on branches and merge working services into `main`. Before the demo, clone into a new folder and run `docker compose up` there. Submit the repository link on Google Classroom. Real contribution history and submission must be supplied by the team.
