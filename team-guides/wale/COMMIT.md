@@ -34,16 +34,16 @@ git config user.email "181289622+wale-eddine@users.noreply.github.com"
 git switch -c feature/gateway-docker
 ```
 
-Copy only these paths from the complete distribution into this clone: gateway/, docker-compose.yml, pom.xml, mvnw, mvnw.cmd, hidden .mvn/, hidden .run/, insomnia/, and postman/. Keep the documentation already cloned from main. Do not copy the other three services into your branch; their owners contribute those through their own PRs.
+Copy only these paths from the complete distribution into this clone: eureka-server/, gateway/, docker-compose.yml, pom.xml, mvnw, mvnw.cmd, hidden .mvn/, hidden .run/, insomnia/, and postman/. Keep the documentation already cloned from main. Do not copy the other three services into your branch; their owners contribute those through their own PRs.
 
-You can prepare/push the three commits below while the others work. Keep your integration PR unmerged until all three service PRs are on main and integration passes. Building the root aggregator needs all four service modules; perform the full build after Stage 4.
+You can prepare/push the three commits below while the others work. Keep your integration PR unmerged until all three service PRs are on main and integration passes. Building the root aggregator needs all five Maven modules; perform the full build after Stage 4.
 
 ### Commit A: gateway
 
 ```sh
-git add gateway/
+git add gateway/ eureka-server/
 git diff --cached --stat
-git commit -m "feat: add online shop API gateway" -m "Route product, customer and order requests through port 8080 with configurable backend URLs. Add common JSON responses for missing routes and unavailable backends, with bounded HTTP timeouts."
+git commit -m "feat: add API gateway and Eureka service discovery" -m "Add the Eureka registry and route product, customer and order requests through discovery by service name on gateway port 8080. Add common JSON responses for missing routes and unavailable backends, with bounded HTTP timeouts."
 ```
 
 ### Commit B: Docker and shared build
@@ -51,7 +51,7 @@ git commit -m "feat: add online shop API gateway" -m "Route product, customer an
 ```sh
 git add docker-compose.yml pom.xml mvnw mvnw.cmd .mvn/ .run/
 git diff --cached --stat
-git commit -m "build: add Docker Compose and shared Maven setup" -m "Define the four application containers and internal service URLs, publish only gateway port 8080, and add the root Maven aggregator, wrappers and IntelliJ run configurations."
+git commit -m "build: add Docker Compose with RabbitMQ and shared Maven setup" -m "Define the registry, RabbitMQ and four application containers, publish gateway port 8080 and the local Eureka/RabbitMQ demo ports, and add the root Maven aggregator, wrappers and IntelliJ run configurations."
 ```
 
 Each service owner includes their module's Dockerfile in their own service commit. Your commit connects those images through root Compose.
@@ -113,7 +113,7 @@ docker compose stop product-service
 docker compose start product-service
 ```
 
-Verify only the gateway is published, order creation returns 503 while product-service is stopped, saved orders remain readable, and product-service recovers. Review and commit any actual fixes using specific messages. If only the integration merge commit was created, push it directly:
+Verify only the gateway exposes business HTTP routes; Eureka/RabbitMQ have local dashboard/broker ports, order creation returns 503 while product-service is stopped, saved orders remain readable, and product-service recovers. Review and commit any actual fixes using specific messages. If only the integration merge commit was created, push it directly:
 
 ```sh
 git push origin feature/gateway-docker
@@ -132,15 +132,15 @@ Integrate online shop gateway, Docker deployment and API scenarios
 Description:
 
 ```markdown
-Add the public API gateway, four-service Docker Compose deployment, shared Maven/IntelliJ setup and API request collections. Route every client scenario through port 8080 and keep business-service ports internal.
+Add the public API gateway, Docker Compose deployment with Eureka and RabbitMQ, shared Maven/IntelliJ setup and API request collections. Route every client scenario through port 8080 and keep business-service ports internal.
 
 Validation:
 - [ ] Merged the product, customer and order service changes from main.
-- [ ] Built all four modules with JDK 21+.
-- [ ] Started all four containers from this fresh clone.
+- [ ] Built all five Maven modules with JDK 21+.
+- [ ] Started all six containers from this fresh clone.
 - [ ] Passed the Insomnia Main scenario.
 - [ ] Passed the separate 503 demo and restored product-service.
-- [ ] Confirmed only gateway port 8080 is published.
+- [ ] Confirmed business HTTP traffic uses gateway 8080 and dashboards/broker ports are local.
 - [ ] Reviewed tracked files for generated output or IDE files.
 ```
 
@@ -157,3 +157,7 @@ git status --short
 ```
 
 All four members' actual commits should appear. No `target/`, `.idea/`, `*.iml` or `.DS_Store` should be tracked. Stop this deployment, clone the final main into another fresh folder, and repeat `docker compose up --build` and the Insomnia scenario before submitting the GitHub link.
+
+## Sessions 6 and 7 additions: registry, gateway discovery and broker
+
+You own eureka-server/ and its independent Maven build, wrapper and Dockerfile. EurekaServerApplication uses @EnableEurekaServer; the registry runs on 8761 and does not register itself. The gateway includes Eureka client and LoadBalancer dependencies and lb:// routes, not fixed service URLs. Docker Compose now starts RabbitMQ (rabbitmq:4-management), Eureka and the four applications, waits for RabbitMQ health, passes EUREKA_URL/RABBIT_HOST, and exposes the two local dashboards plus AMQP for IntelliJ. Classroom broker credentials are shop / shop-demo. Business HTTP ports stay internal. The root POM adds the registry module and .run/ adds "0 eureka-server". Stage eureka-server/ with your gateway commit; the other three owners commit their own client and messaging changes. Update your commit title/body to mention discovery and RabbitMQ infrastructure. Test all four clients UP in Eureka, order notifications delivered, queue consumption and broker outage behavior. The demo lease/eviction settings reduce waiting; service discovery still has a short delay after start/stop.
