@@ -2,3 +2,8 @@ target/
 .idea/
 *.iml
 .DS_Store
+
+# Personal collaboration instructions are distributed through Drive.
+team-guides/
+COMMIT-GUIDE.md
+COMMIT-ORDER.md
