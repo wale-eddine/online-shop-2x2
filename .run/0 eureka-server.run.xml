@@ -1,0 +1,8 @@
+<component name="ProjectRunConfigurationManager">
+ <configuration default="false" name="0 eureka-server" type="Application" factoryName="Application">
+  <option name="MAIN_CLASS_NAME" value="tn.iit.shop.discovery.EurekaServerApplication" />
+  <module name="eureka-server" />
+  <option name="WORKING_DIRECTORY" value="$MODULE_WORKING_DIR$" />
+  <method v="2"><option name="Make" enabled="true" /></method>
+ </configuration>
+</component>
