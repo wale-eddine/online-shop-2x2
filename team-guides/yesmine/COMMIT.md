@@ -101,3 +101,7 @@ git status --short
 ```
 
 Your commit should show your own identity. `git status --short` prints nothing when the working tree is clean. Wale merges the final gateway/Docker integration after all three service PRs are on `main`.
+
+## Sessions 6 and 7 additions: discovery and order publisher
+
+You also own Order's Eureka client and RabbitMQ publisher. The Feign interfaces now use name="customer-service" and name="product-service" without url, so Spring Cloud LoadBalancer asks Eureka for instances. Include discovery and RabbitMQ dependencies/configuration in your service commit. OrderService saves the order and publishes a local Spring OrderCreatedEvent containing orderId, customerId, customerName and total. messaging/OrderEventPublisher uses @TransactionalEventListener (AFTER_COMMIT by default) to send the JSON to order.exchange with order.created. A failed validation, missing remote record, duplicate line or rolled-back transaction emits no successful-order event. RabbitConfig declares the exchange, durable queue/binding and JSON converter, matching Customer's declarations. If the broker is down, AmqpException is logged and the committed order still returns 201; this lab design does not replay lost events. Customer owns the consumer. Start RabbitMQ and Eureka before testing; verify an order id appears in GET /api/customers/{id}/notifications shortly after a successful POST /api/orders.

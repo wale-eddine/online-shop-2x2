@@ -56,13 +56,13 @@ No order is saved before the required customer/product lookups succeed. The serv
 
 ## OpenFeign and failure handling
 
-Each client has `@FeignClient` with a name and a configurable URL. Its `@GetMapping` and `@PathVariable` describe the HTTP request that Feign sends. Spring generates the implementation; you do not write HTTP transport code.
+Each client has `@FeignClient` with a service name and no fixed URL. Its `@GetMapping` and `@PathVariable` describe the HTTP request that Feign sends. Spring generates the implementation; you do not write HTTP transport code.
 
 The customer endpoint is `/api/customers/{id}` and the product endpoint is `/api/products/{id}`. `CustomerInfo` and `ProductInfo` are copies of the expected JSON shape inside your own project, not shared entity classes.
 
 The `findCustomer()` and `findProduct()` helpers catch `FeignException.NotFound` and throw your own `ResourceNotFoundException`, preserving a clean 404 for a missing remote resource. Other Feign failures propagate to the global handler and return 503. The service's Feign configuration uses a 2000 ms connection timeout and 3000 ms read timeout so calls have bounded waits.
 
-Local URL defaults use localhost:8081/8082. Docker Compose supplies `PRODUCT_SERVICE_URL=http://product-service:8081` and `CUSTOMER_SERVICE_URL=http://customer-service:8082`. Inside a container, localhost means that container itself; Compose service names identify the other containers.
+EUREKA_URL defaults to http://localhost:8761/eureka/ for an IDE run. Docker uses http://eureka-server:8761/eureka/. Spring Cloud LoadBalancer resolves customer-service and product-service through Eureka. The Java clients do not need the remote host/port in their annotation.
 
 ## Local relationship, database and transactions
 
@@ -104,3 +104,7 @@ Use the full **Main scenario** in Insomnia to show a created customer/product, o
 Be ready to explain why prices are read from products, why DTOs exclude input prices, why snapshots are saved, why a local JPA relationship is allowed but a cross-service one is not, and why `@Transactional` covers the local database only.
 
 A short opening: “My responsibility is the order service. It verifies the customer and reads product prices with OpenFeign, calculates totals, saves an order and its items in its own H2 database, and converts remote failures into clean HTTP errors.”
+
+## Sessions 6 and 7 additions: discovery and order publisher
+
+You also own Order's Eureka client and RabbitMQ publisher. The Feign interfaces now use name="customer-service" and name="product-service" without url, so Spring Cloud LoadBalancer asks Eureka for instances. Include discovery and RabbitMQ dependencies/configuration in your service commit. OrderService saves the order and publishes a local Spring OrderCreatedEvent containing orderId, customerId, customerName and total. messaging/OrderEventPublisher uses @TransactionalEventListener (AFTER_COMMIT by default) to send the JSON to order.exchange with order.created. A failed validation, missing remote record, duplicate line or rolled-back transaction emits no successful-order event. RabbitConfig declares the exchange, durable queue/binding and JSON converter, matching Customer's declarations. If the broker is down, AmqpException is logged and the committed order still returns 201; this lab design does not replay lost events. Customer owns the consumer. Start RabbitMQ and Eureka before testing; verify an order id appears in GET /api/customers/{id}/notifications shortly after a successful POST /api/orders.
