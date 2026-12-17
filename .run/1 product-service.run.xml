@@ -1,0 +1,8 @@
+<component name="ProjectRunConfigurationManager">
+ <configuration default="false" name="1 product-service" type="Application" factoryName="Application">
+  <option name="MAIN_CLASS_NAME" value="tn.iit.shop.product.ProductApplication" />
+  <module name="product-service" />
+  <option name="WORKING_DIRECTORY" value="$MODULE_WORKING_DIR$" />
+  <method v="2"><option name="Make" enabled="true" /></method>
+ </configuration>
+</component>

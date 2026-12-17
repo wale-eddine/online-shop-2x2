@@ -1,0 +1,8 @@
+<component name="ProjectRunConfigurationManager">
+ <configuration default="false" name="3 order-service" type="Application" factoryName="Application">
+  <option name="MAIN_CLASS_NAME" value="tn.iit.shop.order.OrderApplication" />
+  <module name="order-service" />
+  <option name="WORKING_DIRECTORY" value="$MODULE_WORKING_DIR$" />
+  <method v="2"><option name="Make" enabled="true" /></method>
+ </configuration>
+</component>

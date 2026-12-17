@@ -1,0 +1,52 @@
+spring:
+  application:
+    name: gateway
+  http:
+    clients:
+      connect-timeout: 2s
+      read-timeout: 5s
+  cloud:
+    loadbalancer:
+      cache:
+        enabled: false
+    gateway:
+      server:
+        webmvc:
+          routes:
+            - id: product-service
+              uri: "lb://product-service"
+              predicates:
+                - Path=/api/products/**
+            - id: customer-service
+              uri: "lb://customer-service"
+              predicates:
+                - Path=/api/customers/**
+            - id: order-service
+              uri: "lb://order-service"
+              predicates:
+                - Path=/api/orders/**
+            - id: product-h2-console
+              uri: "lb://product-service"
+              predicates:
+                - Path=/h2/product,/h2/product/**
+            - id: customer-h2-console
+              uri: "lb://customer-service"
+              predicates:
+                - Path=/h2/customer,/h2/customer/**
+            - id: order-h2-console
+              uri: "lb://order-service"
+              predicates:
+                - Path=/h2/order,/h2/order/**
+server:
+  address: ${SERVER_ADDRESS:127.0.0.1}
+  port: 8080
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka/}
+    registry-fetch-interval-seconds: 5
+  instance:
+    prefer-ip-address: true
+    lease-renewal-interval-in-seconds: 5
+    lease-expiration-duration-in-seconds: 10
