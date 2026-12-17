@@ -24,3 +24,5 @@ The repository has been created empty. All three collaborator invitations have b
 Each service owner commits their module's POM, wrappers, Dockerfile, configuration and Java sources. Wale commits root Compose/build/run files, gateway, shared documentation and test exports. Personal guides are supplied in the initial shared documentation commit; later personal edits stay with their owner's changes.
 
 Use each member's own Git identity and account in separate clones. Check staged paths before committing; do not use `git add .`. The shared ignore rules exclude generated `target/`, `.idea/`, `*.iml` and `.DS_Store` files. Retain individual commits with **Create a merge commit**. Commit subjects/descriptions are prewritten; PR validation checkboxes must be checked only after those checks are performed.
+
+The current project includes Session 6 Eureka discovery and Session 7 RabbitMQ messaging. See the additions at the end of each member's guide. Wale owns eureka-server and broker infrastructure; Yesmine owns publishing; Zeineb owns consuming; Fedy owns Product registration.

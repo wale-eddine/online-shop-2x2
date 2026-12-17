@@ -1,6 +1,6 @@
 # Online Shop
 
-Final project for Development of Distributed Applications. Three independent business services with their own H2 databases and one Spring Cloud Gateway, following Sessions 2–5.
+Final project for Development of Distributed Applications. Three independent business services with their own H2 databases, one Spring Cloud Gateway, a Eureka registry, and RabbitMQ, following Sessions 2–7, including Eureka discovery and RabbitMQ messaging.
 
 ## Team
 
@@ -15,7 +15,9 @@ Members: Wale Eddine Djemel, Fedy Ammous, Yesmine BesBes, Zeineb Smaoui.
 | product-service | Fedy Ammous | 8081 | `/api/products`, `/api/products/{id}` | None |
 | customer-service | Zeineb Smaoui | 8082 | `/api/customers`, `/api/customers/{id}` | None |
 | order-service | Yesmine BesBes | 8083 | `/api/orders`, `/api/orders/{id}` | customer-service, product-service |
-| gateway | Wale Eddine Djemel | 8080 | All `/api/...` routes | Routes to the three services |
+| gateway | Wale Eddine Djemel | 8080 | All `/api/...` routes | Finds the three services through Eureka |
+| eureka-server | Wale Eddine Djemel | 8761 | Registry dashboard | Registers gateway and three business services |
+| rabbitmq | Wale: Docker; Yesmine: publisher; Zeineb: consumer | 5672 / 15672 | Broker / management dashboard | Order → Customer notifications |
 
 Wale Eddine Djemel also manages Docker Compose and this README. Every member must understand and explain their own service.
 
@@ -33,9 +35,9 @@ Install and start Docker Desktop. From this folder:
 docker compose up --build
 ```
 
-The Dockerfiles build the jars with Maven and Java 21, so a fresh clone needs no local Java installation or prebuilt `target` folders. Allow time for the first image and dependency downloads, then wait for all four applications to start. Subsequent starts use `docker compose up`.
+The Dockerfiles build the jars with Maven and Java 21, so a fresh clone needs no local Java installation or prebuilt `target` folders. Allow time for the first image and dependency downloads, then wait for the registry and all four applications to start. Allow discovery registration/fetching to settle before requests; the Eureka dashboard must show PRODUCT-SERVICE, CUSTOMER-SERVICE, ORDER-SERVICE and GATEWAY as UP. Subsequent starts use `docker compose up`.
 
-Only the gateway is published: **http://localhost:8080**. Business service ports are internal to Docker. All client requests below go through the gateway.
+The public API is **http://localhost:8080**. Business HTTP ports remain internal to Docker. Eureka is available at **http://localhost:8761** and RabbitMQ management at **http://localhost:15672** (username `shop`, password `shop-demo`, classroom credentials). RabbitMQ AMQP port 5672 is published on localhost for direct IntelliJ runs. All client requests below go through the gateway.
 
 ```sh
 docker compose ps
@@ -43,6 +45,18 @@ docker compose down
 ```
 
 Each service owns a separate in-memory H2 database (`productdb`, `customerdb`, `orderdb`). Restarting a business service resets its data. Products and customers are seeded from `data.sql`; orders start empty.
+
+## Eureka and RabbitMQ (Sessions 6 and 7)
+
+The gateway routes use `lb://product-service`, `lb://customer-service`, and `lb://order-service`. The Feign clients declare only their service names; they no longer configure fixed product/customer URLs. Each client registers in Eureka and fetches its registry. `EUREKA_URL` defaults to localhost in IntelliJ and points to `eureka-server` in Compose. The short renewal/eviction settings and disabled self-preservation are for the classroom stop/restart demo; disappearance from the dashboard is eventually consistent.
+
+After an order database transaction commits, OrderEventPublisher sends an `OrderCreatedEvent` JSON message to the durable direct exchange `order.exchange`, routing key `order.created`. The durable queue `order.created.queue` is bound to that key. Customer's `@RabbitListener` consumes it and keeps notifications in an in-memory list, adapting the Session 7 listener to the existing customer service. There is no extra notification microservice. Each service owns its own event class with matching JSON fields and its own identical exchange/queue/binding declaration.
+
+`GET /api/customers/{id}/notifications` through the gateway lists the customer's received order notifications, or 404 for an unknown customer. Delivery is asynchronous: retry the GET briefly until the order id appears. The list resets when Customer restarts, just like the lab's notification list. A saved order's notification remains a historical snapshot after that order is deleted.
+
+For the queue demo, let Customer start and declare its queue, then stop Customer. Feign prevents creating NEW orders for an unavailable customer, so publish a demonstration JSON message from the RabbitMQ exchange UI (`orderId`, `customerId`, `customerName`, `total`) while Customer is stopped. Observe Ready increase on the queue, restart Customer, and observe it consume the message. This is a manually injected demo event, not a new persisted order. Do not change queue declarations during the demo.
+
+For a broker-down demo, stop RabbitMQ after all services have started and create an order with existing customer/product ids. It still returns 201; the publisher logs a warning and the notification is lost, as in Session 7. Restart RabbitMQ afterward and allow its health check and client reconnection/DNS cache refresh to settle before expecting new events. This simple lab publisher has no automatic replay or transactional outbox, and the in-memory consumer is not a permanent audit store.
 
 ## API
 
@@ -70,7 +84,7 @@ Success statuses: GET/PUT 200, POST 201, DELETE 204. Errors use the Session 3 fo
 
 In Insomnia, choose **Import → File** and select `insomnia/Online-Shop.insomnia.json`. Open **2x2 - Online Shop Tests** and use **Base Environment**. The `gateway` variable defaults to `http://localhost:8080`.
 
-1. Start all containers with `docker compose up`.
+1. Start all containers with `docker compose up`, then wait for the four clients to be UP in Eureka.
 2. Run the **Main scenario** folder in numbered order (or select that folder in the Collection Runner). It creates a customer and a product, updates them, creates and reads an order, checks 400/404/409 responses, and removes its test data. All requests use the gateway.
 3. Show the 503 case:
 
@@ -78,7 +92,7 @@ In Insomnia, choose **Import → File** and select `insomnia/Online-Shop.insomni
    docker compose stop product-service
    ```
 
-   Run the **Manual 503 demo** folder. Creating an order answers 503; listing existing orders still answers 200.
+   Wait until a request sees the stopped service as unavailable, then run the **Manual 503 demo** folder. Creating an order answers 503; listing existing orders still answers 200.
 
    ```sh
    docker compose start product-service
@@ -88,7 +102,7 @@ In Insomnia, choose **Import → File** and select `insomnia/Online-Shop.insomni
 
 ## IntelliJ
 
-Open the root `pom.xml` as a Maven project and use JDK 21 or newer. Each service has its own `pom.xml` and `main` class. For an IDE run, start ProductApplication (8081), CustomerApplication (8082), OrderApplication (8083), then GatewayApplication (8080). Their default URLs work locally. Stop IDE copies before running Docker to free port 8080.
+Open the root `pom.xml` as a Maven project and use JDK 21 or newer. Start RabbitMQ and Eureka first. Each service has its own `pom.xml` and `main` class. For an IDE run, start RabbitMQ with `docker compose up -d rabbitmq`, then run EurekaServerApplication (8761), ProductApplication (8081), CustomerApplication (8082), OrderApplication (8083), then GatewayApplication (8080). Wait for all four clients to be UP in Eureka. Eureka resolves their service names locally. Stop IDE copies before running Docker to free port 8080.
 
 Build all jars locally with `./mvnw clean package` (Windows: `mvnw.cmd clean package`). Docker builds use the same POMs. Spring Boot 4.2.0 and Spring Cloud 2026.0.0 are a compatible pair: https://docs.spring.io/spring-cloud-release/reference/index.html.
 

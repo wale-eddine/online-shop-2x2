@@ -20,10 +20,12 @@ Each opens a pull request from their branch to main. Another member reviews it. 
 
 ## 3. Wale finishes the shared integration last
 
-Wale can prepare/push feature/gateway-docker while the others work, but its final integration PR is merged after all three service PRs are on main. That branch adds gateway/, root Maven/wrappers, .run/ configurations, Docker Compose, and Insomnia/submission request collections. Wale merges the latest main into this branch in a fresh clone, builds the complete app, runs the full deployment and Insomnia scenarios, and then opens/completes the integration PR.
+Wale can prepare/push feature/gateway-docker while the others work, but its final integration PR is merged after all three service PRs are on main. That branch adds gateway/, eureka-server/, root Maven/wrappers, .run/ configurations, Docker Compose with RabbitMQ, and Insomnia/submission request collections. Wale merges the latest main into this branch in a fresh clone, builds the complete app, runs the full deployment and Insomnia scenarios, and then opens/completes the integration PR.
 
 ## 4. Everyone checks the completed main
 
 After the final integration merge, pull main into a clean clone and run the app using [RUN-IN-INTELLIJ.md](RUN-IN-INTELLIJ.md) or Docker Compose. The initial documentation-only main cannot run the full application. For rehearsal before all PRs are merged, use the full project ZIP in Drive.
 
 Do not upload the full project ZIP to GitHub or commit everyone else's service under one account. The ZIP is a runnable distribution; this repository is assembled from each member's actual reviewed contribution. Do not fake authors or commit dates.
+
+All service commits now include Eureka registration. Yesmine also adds the Order event publisher; Zeineb adds the Customer notification consumer. Wale adds Eureka and RabbitMQ infrastructure. Build/start the registry and broker before the service demo.
